@@ -10,9 +10,11 @@
 [![Latest Release](https://img.shields.io/github/v/release/hewenyu/kilnflow.dev?sort=semver&style=flat-square)](https://github.com/hewenyu/kilnflow.dev/releases/latest)
 [![Go](https://img.shields.io/badge/Go-1.27-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go.dev/dl/)
 [![Node](https://img.shields.io/badge/Node-24%2B-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Website](https://img.shields.io/badge/Site-kilnflow.dev-0969da?style=flat-square)](https://kilnflow.dev)
 [![LINUX DO](https://img.shields.io/badge/LINUX%20DO-Community-1C1C1E?style=flat-square&logo=discourse&logoColor=white)](https://linux.do)
 
 <p>
+  <a href="https://kilnflow.dev">在线说明</a> ·
   <a href="#项目简介">项目简介</a> ·
   <a href="#核心特性">核心特性</a> ·
   <a href="#设计边界与安全说明">设计边界</a> ·
@@ -164,7 +166,7 @@ push 后 GitHub 提交页会出现 `ci (push)`、`ci / test (push)` Check Run；
 | 进阶场景 | 参考文档 |
 |---|---|
 | 配置 secret / 变量 / environment，tag 自动发布到 Release、npm、Docker Hub | [DEPLOY #7](docs/DEPLOY.md#7-secret变量environment发布) |
-| PR 加 `kiln:merge` 自动入队合并、合并后自动打 tag 发版 | [DEPLOY #8.1](docs/DEPLOY.md#81-合并队列)、[#8.2](docs/DEPLOY.md#82-合并后自动打-tag) |
+| 开启 `auto: true` 验证通过自动入队（或加 `kiln:merge` 手动入队）、合并后自动打 tag 发版 | [DEPLOY #8.1](docs/DEPLOY.md#81-合并队列)、[#8.2](docs/DEPLOY.md#82-合并后自动打-tag) |
 | Runner 配置、按台升级、缓存管理与日常运维 | [DEPLOY #5](docs/DEPLOY.md#5-runner)、[#8](docs/DEPLOY.md#8-日常操作) |
 
 ---
@@ -212,6 +214,8 @@ Server 依赖 Postgres 17。CI Runner 支持从 npm 检测新版本并在 Dashbo
 | [.agents/notes/](.agents/notes/README.md) | 决策记录：为什么这样设计、否决过什么 |
 | [docs/UPLOAD-PROTOCOL.md](docs/UPLOAD-PROTOCOL.md) | HTTP 上传协议（`release.uploads`），供自建下载站实现服务端 |
 | [PRODUCT.md](PRODUCT.md) / [DESIGN.md](DESIGN.md) | Dashboard 产品定位与 Primer 设计系统契约 |
+| [docs/I18N.md](docs/I18N.md) | Dashboard 简体中文/英文双语词典与本地化规范 |
+| [page/README.md](page/README.md) | 在线说明站点（`kilnflow.dev`）与 Cloudflare Pages 部署说明 |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 贡献流程、提交规范与测试要求 |
 | [AGENTS.md](AGENTS.md) | 给 AI 工具和人共用的项目说明：决定索引、代码地图、约定 |
 
@@ -228,6 +232,7 @@ Server 依赖 Postgres 17。CI Runner 支持从 npm 检测新版本并在 Dashbo
 ├── internal/workflow/      # workflow 解析、表达式求值与 action key
 ├── proto/ → gen/           # Protobuf 协议定义与 Go 生成代码
 ├── web/                    # Dashboard 前端（React + @primer/react + Vite，内嵌进 kiln-server）
+├── page/                   # 在线说明静态站点（部署于 Cloudflare Pages）
 ├── migrations/             # Postgres 自动迁移脚本
 ├── deploy/                 # Docker Compose 与环境变量模板
 ├── docs/                   # 现状文档：spec/ 各领域规格、decisions.md 已确认的决定、部署与 workflow 手册
@@ -249,7 +254,7 @@ make lint                   # 多平台 golangci-lint + go mod tidy -diff + web 
 make test                   # go vet + go test -race（含 Postgres）+ web vitest
 make web build              # 构建前端并编译 cmd/ 二进制到 dist/local/
 make fmt                    # gofumpt + goimports
-go run ./cmd/kiln lint      # 修改 .kiln/ 后校验 workflow
+go run ./cmd/kiln lint      # 修改 .kiln/workflows 或 .kiln/merge.yml 后校验配置
 ```
 
 修改 `proto/` 后运行 `make generate` 同步 Go 与 TS 生成代码。
